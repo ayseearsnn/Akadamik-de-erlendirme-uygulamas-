@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bordo Akademi Özel Lisesi | Ödev Değerlendirme & TDK Analiz Portalı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bordo: {
+                            950: '#2A040D',
+                            900: '#3D0613',
+                            800: '#5C0A1E',
+                            700: '#7A102A',
+                            600: '#961736',
+                            100: '#F9EBEF',
+                            50: '#FDF6F8'
+                        },
+                        altin: {
+                            600: '#A6823C',
+                            500: '#C5A059',
+                            400: '#D8B979',
+                            100: '#F7F1E3'
+                        },
+                        krem: {
+                            50: '#FAF7F5',
+                            100: '#F3EDE8',
+                            200: '#E6DDD6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3EDE8;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #7A102A;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #5C0A1E;
+        }
+
+        /* TDK Hata Vurgusu ve Tooltip */
+        .tdk-error {
+            background-color: #FEE2E2;
+            color: #991B1B;
+            border-bottom: 2px dashed #DC2626;
+            padding: 0 3px;
+            border-radius: 4px;
+            cursor: help;
+            position: relative;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .tdk-error:hover {
+            background-color: #FCA5A5;
+        }
+        .tdk-error .tdk-tooltip {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #2A040D;
+            color: #FAF7F5;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 400;
+            white-space: nowrap;
+            z-index: 50;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+            border: 1px solid #C5A059;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+        .tdk-error:hover .tdk-tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Özel Range Slider (Bordo & Altın) */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #5C0A1E;
+            border: 2px solid #C5A059;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #7A102A;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #E6DDD6;
+            border-radius: 999px;
+        }
+    </style>
+</head>
+<body class="bg-krem-50 text-stone-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Bildirim Toast Kutusu (alert() yerine) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Üst Kurumsal Gezinme Çubuğu -->
+    <header class="bg-gradient-to-r from-bordo-950 via-bordo-800 to-bordo-900 text-krem-50 shadow-xl border-b-2 border-altin-500 sticky top-0 z-40">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Okul Logosu ve Başlık -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-11 h-11 rounded-xl bg-bordo-950 border border-altin-500 flex items-center justify-center shadow-inner text-altin-400">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-serif text-lg sm:text-xl font-bold tracking-wide text-white">BORDO AKADEMİ</h1>
+                        <span class="text-[10px] uppercase tracking-widest bg-altin-500/20 text-altin-400 border border-altin-500/40 px-2 py-0.5 rounded-full font-semibold">Özel Lise</span>
+                    </div>
+                    <p class="text-xs text-krem-200/80">Akademik Ödev Değerlendirme, TDK İmla & AI Analiz Sistemi</p>
+                </div>
+            </div>
+
+            <!-- Bot Simülasyon ve Hızlı Aksiyon Butonları -->
+            <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="simulateNewBotSubmission()" class="px-3.5 py-2 rounded-xl bg-bordo-700 hover:bg-bordo-600 text-white text-xs sm:text-sm font-medium border border-bordo-600 transition flex items-center gap-2 shadow-sm">
+                    <i class="fa-solid fa-robot text-altin-400"></i>
+                    <span>Canlı Bot Ödevi Simüle Et</span>
+                </button>
+                <button onclick="autoGradeAllBots()" class="px-3.5 py-2 rounded-xl bg-altin-500 hover:bg-altin-600 text-bordo-950 text-xs sm:text-sm font-bold transition flex items-center gap-2 shadow-md">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>384 Botu Otomatik Puanla</span>
+                </button>
+                <button onclick="exportToCSV()" class="px-3.5 py-2 rounded-xl bg-bordo-950/70 hover:bg-bordo-950 text-krem-100 text-xs sm:text-sm font-medium border border-altin-500/30 transition flex items-center gap-2">
+                    <i class="fa-solid fa-file-csv text-altin-400"></i>
+                    <span class="hidden md:inline">Not Çizelgesi (CSV)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- İstatistik Özet Kartları (Dashboard) -->
+    <section class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 pt-5 pb-2">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <!-- Toplam Öğrenci -->
+            <div class="bg-white rounded-2xl p-4 border border-krem-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-stone-500 uppercase tracking-wider">Kayıtlı Öğrenci</p>
+                    <p class="text-2xl font-bold text-bordo-800 mt-0.5" id="stat-total">384</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5">4 Sınıf × 4 Şube × 24 Kişi</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-bordo-50 text-bordo-800 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+
+            <!-- Değerlendirilen -->
+            <div class="bg-white rounded-2xl p-4 border border-krem-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-stone-500 uppercase tracking-wider">Değerlendirilen</p>
+                    <p class="text-2xl font-bold text-emerald-700 mt-0.5" id="stat-graded">0</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5" id="stat-graded-pct">%0 Tamamlandı</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-check-double"></i>
+                </div>
+            </div>
+
+            <!-- Bekleyen -->
+            <div class="bg-white rounded-2xl p-4 border border-krem-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-stone-500 uppercase tracking-wider">İnceleme Bekleyen</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-0.5" id="stat-pending">384</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5">Öğretmen onayı bekliyor</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-hourglass-half"></i>
+                </div>
+            </div>
+
+            <!-- Gecikmeli Teslim -->
+            <div class="bg-white rounded-2xl p-4 border border-krem-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-stone-500 uppercase tracking-wider">Gecikmeli Ödev (>10 Gün)</p>
+                    <p class="text-2xl font-bold text-rose-700 mt-0.5" id="stat-late">0</p>
+                    <p class="text-[11px] text-stone-400 mt-0.5">Gün başına -5p kesinti</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+            </div>
+
+            <!-- Okul Not Ortalaması -->
+            <div class="col-span-2 lg:col-span-1 bg-gradient-to-br from-bordo-800 to-bordo-950 text-white rounded-2xl p-4 border border-altin-500/40 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-medium text-altin-400 uppercase tracking-wider">Okul Puan Ortalaması</p>
+                    <p class="text-2xl font-bold text-white mt-0.5" id="stat-avg">--</p>
+                    <p class="text-[11px] text-krem-200/70 mt-0.5">100 tam puan üzerinden</p>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-altin-500/20 text-altin-400 border border-altin-500/30 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-award"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Ana Çalışma Alanı: Sol Öğrenci Listesi + Sağ Ödev & Rubrik Değerlendirme -->
+    <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- SOL PANEL: Filtreler ve Öğrenci Listesi (4 Kolon) -->
+        <aside class="lg:col-span-4 bg-white rounded-2xl border border-krem-200 shadow-sm flex flex-col overflow-hidden lg:h-[calc(100vh-225px)] lg:sticky lg:top-24">
+            <!-- Filtreleme Başlığı -->
+            <div class="p-4 bg-bordo-50/70 border-b border-krem-200 space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-serif font-bold text-bordo-900 text-base flex items-center gap-2">
+                        <i class="fa-solid fa-filter text-bordo-700 text-sm"></i>
+                        Sınıf & Şube Filtresi
+                    </h2>
+                    <span class="text-xs font-semibold bg-bordo-800 text-white px-2.5 py-0.5 rounded-full" id="filtered-count">384 Öğrenci</span>
+                </div>
+
+                <!-- Arama Kutusu -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                    <input type="text" id="search-input" placeholder="Öğrenci adı, okul no veya ödev başlığı ara..." 
+                        class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-krem-200 rounded-xl focus:outline-none focus:border-bordo-700 focus:ring-2 focus:ring-bordo-700/10 transition">
+                </div>
+
+                <!-- Sınıf, Şube ve Durum Seçiciler -->
+                <div class="grid grid-cols-3 gap-2">
+                    <select id="filter-grade" class="text-xs font-medium bg-white border border-krem-200 rounded-xl px-2.5 py-2 text-stone-700 focus:outline-none focus:border-bordo-700">
+                        <option value="ALL">Tüm Sınıflar</option>
+                        <option value="9">9. Sınıf (96)</option>
+                        <option value="10">10. Sınıf (96)</option>
+                        <option value="11">11. Sınıf (96)</option>
+                        <option value="12">12. Sınıf (96)</option>
+                    </select>
+
+                    <select id="filter-section" class="text-xs font-medium bg-white border border-krem-200 rounded-xl px-2.5 py-2 text-stone-700 focus:outline-none focus:border-bordo-700">
+                        <option value="ALL">Tüm Şubeler</option>
+                        <option value="A">A Şubesi</option>
+                        <option value="B">B Şubesi</option>
+                        <option value="C">C Şubesi</option>
+                        <option value="D">D Şubesi</option>
+                    </select>
+
+                    <select id="filter-status" class="text-xs font-medium bg-white border border-krem-200 rounded-xl px-2.5 py-2 text-stone-700 focus:outline-none focus:border-bordo-700">
+                        <option value="ALL">Tüm Durumlar</option>
+                        <option value="PENDING">Bekleyenler</option>
+                        <option value="GRADED">Puanlananlar</option>
+                        <option value="LATE">Gecikmeli (>10g)</option>
+                        <option value="HIGH_AI">Yüksek AI (>%50)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Kaydırılabilir Öğrenci Listesi -->
+            <div id="student-list" class="flex-1 overflow-y-auto divide-y divide-krem-100 max-h-[420px] lg:max-h-none">
+                <!-- JS ile dinamik doldurulacak -->
+            </div>
+        </aside>
+
+        <!-- SAĞ PANEL: Seçili Öğrenci Ödev İnceleme ve Puanlama Rubriği (8 Kolon) -->
+        <section class="lg:col-span-8 space-y-5">
+            
+            <!-- Öğrenci Bilgi Kartı & Teslim Süresi Durumu -->
+            <div class="bg-white rounded-2xl border border-krem-200 shadow-sm p-5">
+                <div class="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-krem-100">
+                    <div class="flex items-center gap-3.5">
+                        <div id="detail-avatar" class="w-12 h-12 rounded-2xl bg-bordo-800 text-altin-400 font-serif font-bold text-lg flex items-center justify-center shadow-sm border border-altin-500/40">
+                            AY
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h2 id="detail-name" class="text-lg sm:text-xl font-bold text-stone-900">Öğrenci Seçilmedi</h2>
+                                <span id="detail-class-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-bordo-100 text-bordo-800">9-A</span>
+                                <span id="detail-no" class="text-xs font-mono text-stone-500 bg-krem-100 px-2 py-0.5 rounded-md">#1001</span>
+                            </div>
+                            <p id="detail-topic-meta" class="text-xs text-stone-500 mt-1">Ders: Türk Dili ve Edebiyatı / Araştırma Projesi</p>
+                        </div>
+                    </div>
+
+                    <!-- Teslim Günü ve Gecikme Cezası Rozeti -->
+                    <div class="flex items-center gap-3 bg-krem-50 px-3.5 py-2.5 rounded-xl border border-krem-200">
+                        <div class="text-right">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Teslim Süresi (Maks. 10 Gün)</p>
+                            <div class="flex items-center justify-end gap-2 mt-0.5">
+                                <span id="detail-day-text" class="text-sm font-bold text-stone-800">8. Gün Teslim</span>
+                                <span id="detail-late-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Zamanında (0 Ceza)</span>
+                            </div>
+                        </div>
+                        <div id="detail-day-icon" class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ödev Metni ve TDK İmla Analiz Görünümü -->
+                <div class="mt-4 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-bordo-700">Ödev Başlığı</span>
+                            <h3 id="detail-title" class="font-serif text-lg font-bold text-stone-900">Ödev Başlığı</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="runTDKCheckOnCurrent()" class="px-3 py-1.5 rounded-xl bg-bordo-50 hover:bg-bordo-100 text-bordo-800 border border-bordo-200 text-xs font-semibold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-spell-check"></i>
+                                <span>TDK Kılavuzu ile Tara</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Metin Kutusu -->
+                    <div class="bg-krem-50/80 rounded-xl p-4 sm:p-5 border border-krem-200 relative">
+                        <div class="flex items-center justify-between mb-2 pb-2 border-b border-krem-200/70 text-xs text-stone-500">
+                            <span><i class="fa-solid fa-align-left mr-1.5 text-bordo-700"></i>Öğrenci Ödev Metni <span class="text-[11px] text-stone-400">(Kırmızı altı çizili kelimelerin üzerine gelerek TDK doğrusunu görün)</span></span>
+                            <span id="detail-word-count" class="font-mono">0 Kelime</span>
+                        </div>
+                        <div id="detail-content" class="text-sm sm:text-[15px] leading-relaxed text-stone-800 space-y-3">
+                            <!-- TDK vurgulu metin buraya gelir -->
+                        </div>
+                    </div>
+
+                    <!-- Kaynakça ve AI Ön Analiz Şeridi -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <!-- Kaynakça Kutusu -->
+                        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-bold text-stone-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-book-bookmark text-bordo-700"></i> Beyan Edilen Kaynakça
+                                </span>
+                                <span id="detail-bib-status" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">Mevcut</span>
+                            </div>
+                            <p id="detail-bibliography" class="text-xs text-stone-600 italic leading-relaxed">
+                                Kaynakça bilgisi...
+                            </p>
+                        </div>
+
+                        <!-- AI Kullanım Yoğunluğu Göstergesi -->
+                        <div class="bg-stone-50 rounded-xl p-3.5 border border-stone-200 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-xs font-bold text-stone-700 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-microchip text-bordo-700"></i> AI (Yapay Zeka) İzi Yoğunluğu
+                                </span>
+                                <span id="detail-ai-badge" class="text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">%15 Düşük</span>
+                            </div>
+                            <div class="w-full bg-stone-200 rounded-full h-2.5 my-1 overflow-hidden">
+                                <div id="detail-ai-bar" class="bg-emerald-600 h-2.5 rounded-full transition-all duration-300" style="width: 15%"></div>
+                            </div>
+                            <p id="detail-ai-note" class="text-[11px] text-stone-500">Cümle yapısı doğal öğrenci üslubuyla uyumlu görünüyor.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ÖĞRETMEN DEĞERLENDİRME & PUANLAMA RUBRİĞİ -->
+            <div class="bg-white rounded-2xl border-2 border-bordo-800/15 shadow-md overflow-hidden">
+                <div class="bg-gradient-to-r from-bordo-900 to-bordo-800 px-5 py-3.5 flex flex-wrap items-center justify-between gap-2 text-white">
+                    <div class="flex items-center gap-2.5">
+                        <i class="fa-solid fa-scale-balanced text-altin-400"></i>
+                        <h3 class="font-serif font-bold text-base">Akademik Değerlendirme ve Kesinti Rubriği</h3>
+                    </div>
+                    <span class="text-xs text-altin-400 font-medium">Taban Puan: 100 | Gecikme: 10. günden sonra -5p/gün</span>
+                </div>
+
+                <div class="p-5 grid grid-cols-1 xl:grid-cols-12 gap-6">
+                    <!-- Kriter Sürgüleri (Sliders) - 8 Kolon -->
+                    <div class="xl:col-span-8 space-y-4">
+                        
+                        <!-- 1. Kriter: TDK İmla ve Türkçe Kullanımı (30 Puan) -->
+                        <div class="p-3.5 rounded-xl bg-krem-50 border border-krem-200">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                <div>
+                                    <span class="text-sm font-bold text-bordo-900">1. TDK İmla, Noktalama ve Türkçe Doğruluğu</span>
+                                    <span class="ml-2 text-[11px] bg-bordo-100 text-bordo-800 px-2 py-0.5 rounded-md font-semibold" id="tdk-error-summary">0 TDK Hatası</span>
+                                </div>
+                                <div class="text-right">
+                                    <span class="text-base font-bold text-bordo-800" id="val-tdk">30</span>
+                                    <span class="text-xs text-stone-500">/ 30 Puan</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-tdk" min="0" max="30" value="30" class="w-full" oninput="updateScoreCalculation()">
+                            <p class="text-[11px] text-stone-500 mt-1">TDK sözlük ve yazım kılavuzu taramasına göre otomatik önerilir; öğretmen manuel düzenleyebilir.</p>
+                        </div>
+
+                        <!-- 2. Kriter: İçerik ve Başlık Uyumu (20 Puanlık Dilim - Hata Derecesine Göre 20p'ye kadar kesinti) -->
+                        <div class="p-3.5 rounded-xl bg-krem-50 border border-krem-200">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-sm font-bold text-stone-800">2. İçerik ve Başlık Uyumu <span class="text-xs font-normal text-stone-500">(Hata kesintisi: 0-20p)</span></span>
+                                <div>
+                                    <span class="text-base font-bold text-bordo-800" id="val-relevance">20</span>
+                                    <span class="text-xs text-stone-500">/ 20 Puan</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-relevance" min="0" max="20" value="20" class="w-full" oninput="updateScoreCalculation()">
+                            <div class="flex justify-between text-[10px] text-stone-400 mt-1">
+                                <span>0p (Tamamen Alakasız / -20p Ceza)</span>
+                                <span>10p (Kısmi Sapma)</span>
+                                <span>20p (Tam Uyum)</span>
+                            </div>
+                        </div>
+
+                        <!-- 3. Kriter: İçeriğin Bilimsel/Akademik Doğruluğu (20 Puanlık Dilim - Hata Derecesine Göre 20p'ye kadar kesinti) -->
+                        <div class="p-3.5 rounded-xl bg-krem-50 border border-krem-200">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-sm font-bold text-stone-800">3. İçeriğin Doğruluğu ve Bilgi Tutarlılığı <span class="text-xs font-normal text-stone-500">(Hata kesintisi: 0-20p)</span></span>
+                                <div>
+                                    <span class="text-base font-bold text-bordo-800" id="val-accuracy">20</span>
+                                    <span class="text-xs text-stone-500">/ 20 Puan</span>
+                                </div>
+                            </div>
+                            <input type="range" id="slider-accuracy" min="0" max="20" value="20" class="w-full" oninput="updateScoreCalculation()">
+                            <div class="flex justify-between text-[10px] text-stone-400 mt-1">
+                                <span>0p (Ciddi Bilgi Hatası / -20p Ceza)</span>
+                                <span>10p (Yüzeysel)</span>
+                                <span>20p (Eksiksiz & Doğru)</span>
+                            </div>
+                        </div>
+
+                        <!-- 4. Kriter: Kaynakça Kullanımı (15 Puan) & 5. Kriter: AI Özgünlük Puanı (15 Puan) -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Kaynakça -->
+                            <div class="p-3.5 rounded-xl bg-krem-50 border border-krem-200">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-bold text-stone-800">4. Kaynakça Kullanımı</span>
+                                    <div>
+                                        <span class="text-sm font-bold text-bordo-800" id="val-bib">15</span>
+                                        <span class="text-[11px] text-stone-500">/ 15p</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="slider-bib" min="0" max="15" value="15" class="w-full" oninput="updateScoreCalculation()">
+                                <p class="text-[10px] text-stone-400 mt-1">Kaynakça yok/hatalı ise 0p'ye kadar düşer.</p>
+                            </div>
+
+                            <!-- AI Kullanımı -->
+                            <div class="p-3.5 rounded-xl bg-krem-50 border border-krem-200">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="text-xs font-bold text-stone-800">5. AI Özgünlük Puanı</span>
+                                    <div>
+                                        <span class="text-sm font-bold text-bordo-800" id="val-ai">15</span>
+                                        <span class="text-[11px] text-stone-500">/ 15p</span>
+                                    </div>
+                                </div>
+                                <input type="range" id="slider-ai" min="0" max="15" value="15" class="w-full" oninput="updateScoreCalculation()">
+                                <p class="text-[10px] text-stone-400 mt-1">Yüksek AI yoğunluğunda kesinti uygulanır.</p>
+                            </div>
+                        </div>
+
+                        <!-- Öğretmen Görüşü Notu -->
+                        <div>
+                            <label class="block text-xs font-bold text-stone-700 mb-1">Öğretmen Değerlendirme Notu (Opsiyonel)</label>
+                            <input type="text" id="teacher-comment" placeholder="Öğrenciye iletilecek geri bildirim notunu yazın..." 
+                                class="w-full px-3.5 py-2 text-xs sm:text-sm bg-white border border-krem-200 rounded-xl focus:outline-none focus:border-bordo-700">
+                        </div>
+                    </div>
+
+                    <!-- Sağ Puan Özeti ve Kaydetme Paneli - 4 Kolon -->
+                    <div class="xl:col-span-4 bg-gradient-to-b from-bordo-50 to-krem-100 rounded-2xl p-4 border border-bordo-200 flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <h4 class="font-serif font-bold text-bordo-950 text-sm border-b border-bordo-200 pb-2">Puan Hesaplama Dökümü</h4>
+                            
+                            <div class="space-y-2 text-xs">
+                                <div class="flex justify-between text-stone-600">
+                                    <span>TDK Türkçe & İmla:</span>
+                                    <span class="font-semibold text-stone-900" id="sum-tdk">30 / 30</span>
+                                </div>
+                                <div class="flex justify-between text-stone-600">
+                                    <span>İçerik & Başlık Uyumu:</span>
+                                    <span class="font-semibold text-stone-900" id="sum-relevance">20 / 20</span>
+                                </div>
+                                <div class="flex justify-between text-stone-600">
+                                    <span>İçerik Doğruluğu:</span>
+                                    <span class="font-semibold text-stone-900" id="sum-accuracy">20 / 20</span>
+                                </div>
+                                <div class="flex justify-between text-stone-600">
+                                    <span>Kaynakça & AI Özgünlük:</span>
+                                    <span class="font-semibold text-stone-900" id="sum-bib-ai">30 / 30</span>
+                                </div>
+                                <div class="flex justify-between text-stone-700 pt-1.5 border-t border-bordo-200/60 font-medium">
+                                    <span>Ham Akademik Puan:</span>
+                                    <span id="sum-raw">100</span>
+                                </div>
+                                <div class="flex justify-between text-rose-700 font-semibold">
+                                    <span>Teslim Gecikme Cezası:</span>
+                                    <span id="sum-penalty">-0 Puan</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nihai Puan Kutusu -->
+                        <div class="mt-5 pt-4 border-t-2 border-altin-500/40 text-center">
+                            <p class="text-[11px] font-bold uppercase tracking-widest text-bordo-800">Nihai Ödev Notu</p>
+                            <div class="my-1 flex items-baseline justify-center gap-1">
+                                <span id="final-score" class="text-4xl font-serif font-bold text-bordo-900">100</span>
+                                <span class="text-sm font-semibold text-stone-500">/ 100</span>
+                            </div>
+                            <span id="final-grade-letter" class="inline-block text-xs font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-4">Pekiyi (AA)</span>
+
+                            <div class="flex flex-col gap-2">
+                                <button onclick="saveCurrentGrade()" class="w-full py-2.5 px-4 rounded-xl bg-bordo-800 hover:bg-bordo-900 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-check-circle text-altin-400"></i>
+                                    <span>Değerlendirmeyi Kaydet</span>
+                                </button>
+                                <button onclick="selectNextPending()" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-krem-50 text-bordo-800 border border-bordo-200 font-semibold text-xs transition flex items-center justify-center gap-1.5">
+                                    <span>Kaydet ve Sonraki Bekleyene Geç</span>
+                                    <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        // ==========================================
+        // 1. TDK SÖZLÜK & YAZIM KILAVUZU KURALLARI
+        // ==========================================
+        const TDK_DICTIONARY = [
+            { wrong: "herkez", right: "herkes", rule: "TDK: 'Herkes' kelimesi 's' ile yazılır." },
+            { wrong: "yanlız", right: "yalnız", rule: "TDK: 'Yalın' kökünden türediği için 'yalnız' şeklinde yazılır." },
+            { wrong: "birşey", right: "bir şey", rule: "TDK: 'Şey' sözcüğü her zaman ayrı yazılır." },
+            { wrong: "herşey", right: "her şey", rule: "TDK: 'Şey' sözcüğü her zaman ayrı yazılır." },
+            { wrong: "hiçbirşey", right: "hiçbir şey", rule: "TDK: 'Hiçbir' bitişik, 'şey' ayrı yazılır." },
+            { wrong: "birçok", right: "birçok", rule: "Doğru" }, // kontrol amaçlı
+            { wrong: "bir kaç", right: "birkaç", rule: "TDK: Belirsizlik bildiren 'birkaç' bitişik yazılır." },
+            { wrong: "hiç bir", right: "hiçbir", rule: "TDK: 'Hiçbir' kelimesi bitişik yazılır." },
+            { wrong: "yada", right: "ya da", rule: "TDK: 'Ya da' bağlacı her zaman ayrı yazılır." },
+            { wrong: "insiyatif", right: "inisiyatif", rule: "TDK: Doğru yazımı 'inisiyatif' şeklindedir." },
+            { wrong: "proğram", right: "program", rule: "TDK: Yumuşak g (ğ) kullanılmaz, 'program' yazılır." },
+            { wrong: "orjinal", right: "orijinal", rule: "TDK: İlk heceden sonra 'i' ünlüsü bulunur: 'orijinal'." },
+            { wrong: "şarz", right: "şarj", rule: "TDK: Fransızca kökenli sözcük 'şarj' şeklinde yazılır." },
+            { wrong: "egsoz", right: "egzoz", rule: "TDK: Doğru yazımı 'egzoz' şeklindedir." },
+            { wrong: "kılavuz", right: "kılavuz", rule: "Doğru" },
+            { wrong: "klavuz", right: "kılavuz", rule: "TDK: İlk hecede 'ı' ünlüsü bulunur: 'kılavuz'." },
+            { wrong: "maalesef", right: "maalesef", rule: "Doğru" },
+            { wrong: "malesef", right: "maalesef", rule: "TDK: İki 'a' ile 'maalesef' şeklinde yazılır." },
+            { wrong: "özgünlükde", right: "özgünlükte", rule: "TDK: Ünsüz benzeşmesi kuralına göre '-te' eki alır." },
+            { wrong: "tarihde", right: "tarihte", rule: "TDK: Sert ünsüzle biten kelimelere '-te' eki gelir." },
+            { wrong: "bilim de", right: "bilimde", rule: "TDK: Bulunma durum eki '-de' kelimeye bitişik yazılır." },
+            { wrong: "araştırma da", right: "araştırmada", rule: "TDK: Bulunma durum eki '-da' bitişik yazılır." },
+            { wrong: "oldukca", right: "oldukça", rule: "TDK: Ünsüz benzeşmesi gereği 'oldukça' yazılır." },
+            { wrong: "git gide", right: "gitgide", rule: "TDK: 'Gitgide' ikilemesi kalıplaştığı için bitişik yazılır." }
+        ];
+
+        // Gerçekçi Türk İsim & Soyisim Havuzu
+        const FIRST_NAMES = [
+            "Zeynep", "Elif", "Defne", "Ecrin", "Azra", "Nehir", "Eylül", "Asya", "İrem", "Selin",
+            "Miray", "Ceren", "Melis", "Duru", "Beren", "Yağmur", "Sude", "Damla", "Begüm", "Nazlı",
+            "Yusuf", "Eymen", "Ömer", "Miraç", "Emir", "Ahmet", "Kerem", "Mustafa", "Mehmet", "Ali",
+            "Çınar", "Kaan", "Mert", "Arda", "Ege", "Burak", "Can", "Emre", "Deniz", "Bora",
+            "Yiğit", "Tuna", "Rüzgar", "Alp", "Umut", "Doruk", "Poyraz", "Kuzey", "Ayaz", "Toprak"
+        ];
+
+        const LAST_NAMES = [
+            "Yılmaz", "Kaya", "Demir", "Çelik", "Şahin", "Yıldız", "Yıldırım", "Öztürk", "Aydın", "Özdemir",
+            "Arslan", "Doğan", "Kılıç", "Aslan", "Çetin", "Kara", "Koç", "Kurt", "Özkan", "Şimşek",
+            "Polat", "Özcan", "Korkmaz", "Çakır", "Erdoğan", "Yavuz", "Can", "Acar", "Şen", "Aktaş",
+            "Güler", "Yalçın", "Güneş", "Bozkurt", "Bulut", "Keskin", "Ünal", "Turan", "Gül", "Avcı"
+        ];
+
+        // Ödev Şablonları (Farklı Kalite Profilleri)
+        const ESSAY_TEMPLATES = [
+            {
+                profile: "EXCELLENT",
+                subject: "Türk Dili ve Edebiyatı",
+                title: "Cumhuriyet Dönemi Türk Romanında Toplumsal Değişim ve Birey",
+                text: "Cumhuriyet'in ilanıyla birlikte Türk edebiyatında hem biçimsel hem de tematik açıdan köklü bir dönüşüm yaşanmıştır. Yakup Kadri Karaosmanoğlu ve Reşat Nuri Güntekin gibi yazarlar, Anadolu insanının yaşadığı sosyal ve kültürel değişimleri gerçekçi bir üslupla ele almışlardır. Bu dönemde kaleme alınan eserlerde modernleşme süreci, kuşak çatışmaları ve eğitim reformlarının topluma yansımaları derinlemesine incelenmiştir. Bireyin iç dünyasını esas alan yazarlar ise yalnızlık ve yabancılaşma temalarını estetik bir dille işlemiştir.",
+                bibliography: "1. Moran, B. (2018). Türk Romanına Eleştirel Bir Bakış. İletişim Yayınları.\n2. Tanpınar, A. H. (2016). Edebiyat Üzerine Makaleler. Dergâh Yayınları.",
+                aiScore: 12,
+                relevance: 20,
+                accuracy: 20,
+                bibPoints: 15
+            },
+            {
+                profile: "TDK_ERRORS",
+                subject: "Tarih",
+                title: "Sanayi Devrimi'nin Avrupa ve Osmanlı Ekonomisine Etkileri",
+                text: "18. yüzyılın ikinci yarısında İngiltere'de başlayan Sanayi Devrimi, üretim biçimlerini kökten değiştirmiştir. Ancak herkez bu değişimin sonuçlarını aynı hızda kavrayamamıştır. Osmanlı İmparatorluğu bu süreçte yanlız kalmış ve Avrupa'nın seri üretim malları karşısında yerli lonca teşkilatı zayıflamıştır. Aslında tarihde bir çok devlet benzer ekonomik kırılmalar yaşamıştır. Yada sanayileşme hamlesini geciktiren toplumlar dışa bağımlı hale gelmiştir. Bu durumun birşey ifade etmediğini söylemek oldukça güçtür.",
+                bibliography: "1. Ortaylı, İ. (2019). İmparatorluğun En Uzun Yüzyılı. Kronik Kitap.",
+                aiScore: 18,
+                relevance: 19,
+                accuracy: 18,
+                bibPoints: 14
+            },
+            {
+                profile: "HIGH_AI",
+                subject: "Felsefe",
+                title: "Yapay Zeka Etiği ve İnsan Bilincinin Geleceği",
+                text: "Sonuç olarak, yapay zeka teknolojilerinin hızla gelişmesi hem etik hem de felsefi açıdan çeşitli fırsatlar ve zorluklar sunmaktadır. Öncelikle, algoritmik karar verme mekanizmalarının şeffaflığı kritik bir öneme sahiptir. Bununla birlikte, otonom sistemlerin ahlaki sorumluluk taşıyıp taşıyamayacağı sorusu günümüz filozoflarının odak noktasındadır. Özetlemek gerekirse, insan merkezli bir teknoloji vizyonu benimsenmeli ve toplumsal fayda her zaman ön planda tutulmalıdır.",
+                bibliography: "Kaynakça belirtilmemiştir.",
+                aiScore: 86,
+                relevance: 17,
+                accuracy: 16,
+                bibPoints: 2
+            },
+            {
+                profile: "OFF_TOPIC_AND_LATE",
+                subject: "Biyoloji",
+                title: "Hücresel Solunum ve ATP Sentezi Mekanizmaları",
+                text: "Dünya üzerindeki iklim değişiklikleri son yıllarda kutuplardaki buzulların erimesine neden olmaktadır. Deniz seviyesinin yükselmesi kıyı şeridindeki ekosistemleri tehdit etmektedir. İnsanların karbon ayak izini azaltması ve yenilenebilir enerji kaynaklarına yönelmesi gerekmektedir. Ayrıca geri dönüşüm alışkanlığı kazanmak doğayı korumak için şarttır.",
+                bibliography: "İnternet siteleri ve genel kültür bilgileri.",
+                aiScore: 34,
+                relevance: 4, // Başlık hücresel solunum, metin iklim değişikliği (-16p kesinti!)
+                accuracy: 11,
+                bibPoints: 4
+            },
+            {
+                profile: "NO_BIBLIOGRAPHY_TDK",
+                subject: "Coğrafya",
+                title: "Türkiye'de İklim Tipleri ve Bitki Örtüsü Çeşitliliği",
+                text: "Türkiye üç tarafı denizlerle çevrili olması ve yer şekillerinin kısa mesafelerde değişmesi nedeniyle zengin bir iklim çeşitliliğine sahiptir. Karadeniz ikliminde her mevsim yağış görülürken Akdeniz ikliminde yazlar sıcak ve kuraktır. İç bölgelerde ise karasal iklim hakimdir. Doğal bitki örtüsü de iklime paralel olarak orman, maki ve bozkır şeklinde dağılış gösterir. Bu konuda malesef yeterince bilinçli hareket edilmemekte ve orman yangınları biyoçeşitliliği tehdit etmektedir.",
+                bibliography: "Kaynakça eklenmemiştir.",
+                aiScore: 22,
+                relevance: 19,
+                accuracy: 19,
+                bibPoints: 0
+            }
+        ];
+
+        // ==========================================
+        // 2. UYGULAMA DURUMU (STATE) & 384 BOT ÖĞRENCİ ÜRETİMİ
+        // ==========================================
+        let students = [];
+        let selectedStudentId = null;
+
+        function generate384BotStudents() {
+            const grades = [9, 10, 11, 12];
+            const sections = ["A", "B", "C", "D"];
+            let idCounter = 1;
+            let schoolNoCounter = 1001;
+
+            students = [];
+
+            grades.forEach(grade => {
+                sections.forEach(section => {
+                    for (let i = 1; i <= 24; i++) {
+                        // Deterministik ama çeşitlendirilmiş isim üretimi
+                        const fName = FIRST_NAMES[(idCounter * 7 + i * 3) % FIRST_NAMES.length];
+                        const lName = LAST_NAMES[(idCounter * 11 + grade * 5) % LAST_NAMES.length];
+                        const fullName = `${fName} ${lName}`;
+
+                        // Farklı senaryo dağılımı
+                        const templateIdx = (idCounter + grade + i) % ESSAY_TEMPLATES.length;
+                        const tpl = ESSAY_TEMPLATES[templateIdx];
+
+                        // Teslim günü: Çoğunluğu 1-10 arası, yaklaşık %22'si 11-15. gün gecikmeli
+                        let submitDay = ((idCounter * 3 + i) % 10) + 1;
+                        if (idCounter % 5 === 0) {
+                            submitDay = 11 + (idCounter % 5); // 11, 12, 13, 14, 15. gün
+                        }
+
+                        // TDK analizini çalıştır
+                        const tdkResult = analyzeTextWithTDK(tpl.text);
+
+                        students.push({
+                            id: idCounter,
+                            schoolNo: schoolNoCounter++,
+                            name: fullName,
+                            grade: grade,
+                            section: section,
+                            subject: tpl.subject,
+                            title: tpl.title,
+                            text: tpl.text,
+                            bibliography: tpl.bibliography,
+                            submitDay: submitDay,
+                            aiDensity: tpl.aiScore,
+                            tdkErrors: tdkResult.errors,
+                            // Puan bileşenleri
+                            scores: {
+                                tdk: tdkResult.suggestedScore,
+                                relevance: tpl.relevance,
+                                accuracy: tpl.accuracy,
+                                bib: tpl.bibPoints,
+                                ai: Math.max(0, Math.round(15 - (tpl.aiScore / 100) * 15))
+                            },
+                            finalScore: null, // Henüz öğretmen kaydetmediyse null
+                            isGraded: false,
+                            teacherComment: ""
+                        });
+
+                        idCounter++;
+                    }
+                });
+            });
+        }
+
+        // ==========================================
+        // 3. TDK YAZIM DENETİMİ MOTORU
+        // ==========================================
+        function analyzeTextWithTDK(text) {
+            let foundErrors = [];
+            let highlightedHTML = text;
+
+            TDK_DICTIONARY.forEach(item => {
+                if (item.wrong === item.right) return;
+                // Kelime sınırlarıyla büyük/küçük harf duyarsız arama
+                const regex = new RegExp(`\\b(${item.wrong})\\b`, 'gi');
+                let match;
+                while ((match = regex.exec(text)) !== null) {
+                    foundErrors.push({
+                        word: match[0],
+                        suggestion: item.right,
+                        rule: item.rule
+                    });
+                }
+
+                highlightedHTML = highlightedHTML.replace(regex, (matched) => {
+                    return `<span class="tdk-error">${matched}<span class="tdk-tooltip"><strong>TDK Doğrusu:</strong> ${item.right}<br><span class="text-altin-400">${item.rule}</span></span></span>`;
+                });
+            });
+
+            // Noktalama / Büyük harf basit kontrolü
+            if (!text.trim().endsWith('.')) {
+                foundErrors.push({ word: "Cümle sonu", suggestion: "Nokta (.)", rule: "TDK: Tamamlanmış cümle sonuna nokta konur." });
+            }
+
+            // 30 tam puandan hata başına 4.5 puan kesinti
+            const penalty = Math.min(30, Math.round(foundErrors.length * 4.5));
+            const suggestedScore = Math.max(0, 30 - penalty);
+
+            return {
+                errors: foundErrors,
+                highlightedHTML: highlightedHTML,
+                suggestedScore: suggestedScore
+            };
+        }
+
+        // ==========================================
+        // 4. ARAYÜZ GÜNCELLEME & FİLTRELEME
+        // ==========================================
+        function getFilteredStudents() {
+            const query = document.getElementById('search-input').value.toLowerCase().trim();
+            const gradeFilter = document.getElementById('filter-grade').value;
+            const sectionFilter = document.getElementById('filter-section').value;
+            const statusFilter = document.getElementById('filter-status').value;
+
+            return students.filter(st => {
+                if (gradeFilter !== "ALL" && st.grade.toString() !== gradeFilter) return false;
+                if (sectionFilter !== "ALL" && st.section !== sectionFilter) return false;
+
+                if (statusFilter === "PENDING" && st.isGraded) return false;
+                if (statusFilter === "GRADED" && !st.isGraded) return false;
+                if (statusFilter === "LATE" && st.submitDay <= 10) return false;
+                if (statusFilter === "HIGH_AI" && st.aiDensity <= 50) return false;
+
+                if (query) {
+                    const matchName = st.name.toLowerCase().includes(query);
+                    const matchNo = st.schoolNo.toString().includes(query);
+                    const matchTitle = st.title.toLowerCase().includes(query);
+                    if (!matchName && !matchNo && !matchTitle) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderStudentList() {
+            const listEl = document.getElementById('student-list');
+            const filtered = getFilteredStudents();
+            document.getElementById('filtered-count').textContent = `${filtered.length} Öğrenci`;
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center text-stone-400">
+                        <i class="fa-solid fa-folder-open text-3xl mb-2 text-bordo-800/30"></i>
+                        <p class="text-sm font-medium">Filtreye uygun öğrenci bulunamadı.</p>
+                    </div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(st => {
+                const isSelected = st.id === selectedStudentId;
+                const isLate = st.submitDay > 10;
+                const lateDays = isLate ? st.submitDay - 10 : 0;
+
+                return `
+                <div onclick="selectStudent(${st.id})" 
+                    class="p-3.5 cursor-pointer transition flex items-center justify-between gap-3 ${isSelected ? 'bg-bordo-50 border-l-4 border-l-bordo-800' : 'hover:bg-krem-50'}">
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-bordo-800 text-white">${st.grade}-${st.section}</span>
+                            <span class="text-xs font-mono text-stone-400">#${st.schoolNo}</span>
+                            <h4 class="text-sm font-bold text-stone-800 truncate">${st.name}</h4>
+                        </div>
+                        <p class="text-xs text-stone-500 truncate mt-1">${st.title}</p>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            <span class="text-[10px] px-2 py-0.5 rounded-full font-medium ${isLate ? 'bg-rose-100 text-rose-700' : 'bg-stone-100 text-stone-600'}">
+                                ${st.submitDay}. Gün ${isLate ? `(-${lateDays * 5}p)` : ''}
+                            </span>
+                            ${st.tdkErrors.length > 0 ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-medium">${st.tdkErrors.length} TDK Hatası</span>` : ''}
+                            ${st.aiDensity > 50 ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-medium">AI %${st.aiDensity}</span>` : ''}
+                        </div>
+                    </div>
+
+                    <div class="text-right shrink-0">
+                        ${st.isGraded 
+                            ? `<div class="text-base font-bold text-bordo-800">${st.finalScore}<span class="text-[10px] text-stone-400">/100</span></div>
+                               <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Puanlandı</span>`
+                            : `<span class="text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-lg">Bekliyor</span>`
+                        }
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function selectStudent(id) {
+            selectedStudentId = id;
+            const st = students.find(s => s.id === id);
+            if (!st) return;
+
+            // Üst bilgiler
+            const initials = st.name.split(' ').map(n => n[0]).join('').slice(0, 2);
+            document.getElementById('detail-avatar').textContent = initials;
+            document.getElementById('detail-name').textContent = st.name;
+            document.getElementById('detail-class-badge').textContent = `${st.grade}. Sınıf / ${st.section} Şubesi`;
+            document.getElementById('detail-no').textContent = `Okul No: ${st.schoolNo}`;
+            document.getElementById('detail-topic-meta').textContent = `Ders: ${st.subject} | Bordo Akademi Dönem Ödevi`;
+            document.getElementById('detail-title').textContent = st.title;
+
+            // Teslim Günü ve Gecikme Durumu
+            const isLate = st.submitDay > 10;
+            const lateDays = isLate ? st.submitDay - 10 : 0;
+            const penalty = lateDays * 5;
+
+            document.getElementById('detail-day-text').textContent = `${st.submitDay}. Gün Teslim Edildi`;
+            const lateBadge = document.getElementById('detail-late-badge');
+            const dayIcon = document.getElementById('detail-day-icon');
+
+            if (isLate) {
+                lateBadge.textContent = `${lateDays} Gün Gecikme (-${penalty} Puan)`;
+                lateBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800";
+                dayIcon.className = "w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center";
+                dayIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            } else {
+                lateBadge.textContent = "Süresinde Teslim (0 Ceza)";
+                lateBadge.className = "text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+                dayIcon.className = "w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center";
+                dayIcon.innerHTML = '<i class="fa-solid fa-calendar-check"></i>';
+            }
+
+            // Metin ve TDK Vurgulama
+            const tdkAnalysis = analyzeTextWithTDK(st.text);
+            document.getElementById('detail-content').innerHTML = `<p>${tdkAnalysis.highlightedHTML}</p>`;
+            document.getElementById('detail-word-count').textContent = `${st.text.split(/\s+/).length} Kelime`;
+            document.getElementById('tdk-error-summary').textContent = `${tdkAnalysis.errors.length} TDK Uyarısı`;
+
+            // Kaynakça
+            document.getElementById('detail-bibliography').textContent = st.bibliography;
+            const bibStatus = document.getElementById('detail-bib-status');
+            if (st.scores.bib >= 10) {
+                bibStatus.textContent = "Akademik Format";
+                bibStatus.className = "text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800";
+            } else {
+                bibStatus.textContent = "Eksik / Yetersiz";
+                bibStatus.className = "text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800";
+            }
+
+            // AI Yoğunluğu
+            const aiBar = document.getElementById('detail-ai-bar');
+            const aiBadge = document.getElementById('detail-ai-badge');
+            const aiNote = document.getElementById('detail-ai-note');
+            aiBar.style.width = `${st.aiDensity}%`;
+
+            if (st.aiDensity > 60) {
+                aiBar.className = "bg-rose-600 h-2.5 rounded-full transition-all duration-300";
+                aiBadge.className = "text-xs font-bold px-2 py-0.5 rounded-md bg-rose-100 text-rose-800";
+                aiBadge.textContent = `%${st.aiDensity} Yüksek AI İzi`;
+                aiNote.textContent = "Şablonik bağlaçlar ve yapay zeka üretim kalıpları tespit edildi.";
+            } else if (st.aiDensity > 30) {
+                aiBar.className = "bg-amber-500 h-2.5 rounded-full transition-all duration-300";
+                aiBadge.className = "text-xs font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800";
+                aiBadge.textContent = `%${st.aiDensity} Orta Düzey`;
+                aiNote.textContent = "Kısmi AI yardımı veya düzenleme izleri görülmektedir.";
+            } else {
+                aiBar.className = "bg-emerald-600 h-2.5 rounded-full transition-all duration-300";
+                aiBadge.className = "text-xs font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800";
+                aiBadge.textContent = `%${st.aiDensity} Özgün İçerik`;
+                aiNote.textContent = "Öğrencinin kendi cümle yapısı ve özgün anlatımı baskın.";
+            }
+
+            // Slider Değerlerini Yükle
+            document.getElementById('slider-tdk').value = st.scores.tdk;
+            document.getElementById('slider-relevance').value = st.scores.relevance;
+            document.getElementById('slider-accuracy').value = st.scores.accuracy;
+            document.getElementById('slider-bib').value = st.scores.bib;
+            document.getElementById('slider-ai').value = st.scores.ai;
+            document.getElementById('teacher-comment').value = st.teacherComment || "";
+
+            updateScoreCalculation();
+            renderStudentList();
+        }
+
+        // ==========================================
+        // 5. DİNAMİK PUAN HESAPLAMA MOTORU
+        // ==========================================
+        function updateScoreCalculation() {
+            const st = students.find(s => s.id === selectedStudentId);
+            if (!st) return;
+
+            const tdk = parseInt(document.getElementById('slider-tdk').value);
+            const relevance = parseInt(document.getElementById('slider-relevance').value);
+            const accuracy = parseInt(document.getElementById('slider-accuracy').value);
+            const bib = parseInt(document.getElementById('slider-bib').value);
+            const ai = parseInt(document.getElementById('slider-ai').value);
+
+            // Etiketleri güncelle
+            document.getElementById('val-tdk').textContent = tdk;
+            document.getElementById('val-relevance').textContent = relevance;
+            document.getElementById('val-accuracy').textContent = accuracy;
+            document.getElementById('val-bib').textContent = bib;
+            document.getElementById('val-ai').textContent = ai;
+
+            const rawTotal = tdk + relevance + accuracy + bib + ai;
+            const lateDays = st.submitDay > 10 ? st.submitDay - 10 : 0;
+            const penalty = lateDays * 5;
+            const finalScore = Math.max(0, rawTotal - penalty);
+
+            // Döküm tablosu
+            document.getElementById('sum-tdk').textContent = `${tdk} / 30`;
+            document.getElementById('sum-relevance').textContent = `${relevance} / 20`;
+            document.getElementById('sum-accuracy').textContent = `${accuracy} / 20`;
+            document.getElementById('sum-bib-ai').textContent = `${bib + ai} / 30`;
+            document.getElementById('sum-raw').textContent = `${rawTotal} Puan`;
+            document.getElementById('sum-penalty').textContent = penalty > 0 ? `-${penalty} Puan (${lateDays} gün)` : `0 Puan`;
+
+            document.getElementById('final-score').textContent = finalScore;
+
+            // Harf Notu ve Renk
+            const letterBadge = document.getElementById('final-grade-letter');
+            if (finalScore >= 85) {
+                letterBadge.textContent = "Pekiyi (85-100)";
+                letterBadge.className = "inline-block text-xs font-bold px-3 py-0.5 rounded-full bg-emerald-100 text-emerald-800 mb-4";
+            } else if (finalScore >= 70) {
+                letterBadge.textContent = "İyi (70-84)";
+                letterBadge.className = "inline-block text-xs font-bold px-3 py-0.5 rounded-full bg-blue-100 text-blue-800 mb-4";
+            } else if (finalScore >= 50) {
+                letterBadge.textContent = "Orta / Geçer (50-69)";
+                letterBadge.className = "inline-block text-xs font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800 mb-4";
+            } else {
+                letterBadge.textContent = "Başarısız (<50)";
+                letterBadge.className = "inline-block text-xs font-bold px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 mb-4";
+            }
+        }
+
+        function saveCurrentGrade() {
+            const st = students.find(s => s.id === selectedStudentId);
+            if (!st) return;
+
+            st.scores.tdk = parseInt(document.getElementById('slider-tdk').value);
+            st.scores.relevance = parseInt(document.getElementById('slider-relevance').value);
+            st.scores.accuracy = parseInt(document.getElementById('slider-accuracy').value);
+            st.scores.bib = parseInt(document.getElementById('slider-bib').value);
+            st.scores.ai = parseInt(document.getElementById('slider-ai').value);
+            st.teacherComment = document.getElementById('teacher-comment').value;
+
+            const raw = st.scores.tdk + st.scores.relevance + st.scores.accuracy + st.scores.bib + st.scores.ai;
+            const penalty = st.submitDay > 10 ? (st.submitDay - 10) * 5 : 0;
+            st.finalScore = Math.max(0, raw - penalty);
+            st.isGraded = true;
+
+            updateDashboardStats();
+            renderStudentList();
+            showToast(`${st.name} (${st.grade}-${st.section}) için ${st.finalScore} puan kaydedildi.`, "success");
+        }
+
+        function selectNextPending() {
+            saveCurrentGrade();
+            const nextPending = students.find(s => !s.isGraded);
+            if (nextPending) {
+                selectStudent(nextPending.id);
+            } else {
+                showToast("Tebrikler! Tüm 384 öğrencinin değerlendirmesi tamamlandı.", "info");
+            }
+        }
+
+        function runTDKCheckOnCurrent() {
+            const st = students.find(s => s.id === selectedStudentId);
+            if (!st) return;
+            const result = analyzeTextWithTDK(st.text);
+            document.getElementById('slider-tdk').value = result.suggestedScore;
+            updateScoreCalculation();
+            showToast(`TDK Taraması tamamlandı: ${result.errors.length} yazım/noktalama hatası bulundu. Önerilen TDK Puanı: ${result.suggestedScore}/30`, "info");
+        }
+
+        // ==========================================
+        // 6. BOT SİMÜLASYON & TOPLU İŞLEMLER
+        // ==========================================
+        function autoGradeAllBots() {
+            students.forEach(st => {
+                const raw = st.scores.tdk + st.scores.relevance + st.scores.accuracy + st.scores.bib + st.scores.ai;
+                const penalty = st.submitDay > 10 ? (st.submitDay - 10) * 5 : 0;
+                st.finalScore = Math.max(0, raw - penalty);
+                st.isGraded = true;
+                if (!st.teacherComment) {
+                    st.teacherComment = st.finalScore >= 85 
+                        ? "Akademik kriterlere ve TDK kurallarına uygun başarılı çalışma." 
+                        : "TDK yazım kuralları, kaynakça ve teslim süresi kriterlerine dikkat edilmelidir.";
+                }
+            });
+
+            updateDashboardStats();
+            renderStudentList();
+            if (selectedStudentId) selectStudent(selectedStudentId);
+            showToast("384 bot öğrencinin tamamı TDK, AI, içerik ve gecikme kriterlerine göre otomatik puanlandı!", "success");
+        }
+
+        function simulateNewBotSubmission() {
+            // Rastgele bir öğrenci seç ve yeni ödev göndermiş gibi güncelle
+            const randomIdx = Math.floor(Math.random() * students.length);
+            const st = students[randomIdx];
+            const randomTpl = ESSAY_TEMPLATES[Math.floor(Math.random() * ESSAY_TEMPLATES.length)];
+            const newDay = Math.floor(Math.random() * 15) + 1;
+
+            st.title = randomTpl.title + " (Revize)";
+            st.text = randomTpl.text;
+            st.bibliography = randomTpl.bibliography;
+            st.submitDay = newDay;
+            st.aiDensity = randomTpl.aiScore;
+            const tdkRes = analyzeTextWithTDK(st.text);
+            st.tdkErrors = tdkRes.errors;
+            st.scores = {
+                tdk: tdkRes.suggestedScore,
+                relevance: randomTpl.relevance,
+                accuracy: randomTpl.accuracy,
+                bib: randomTpl.bibPoints,
+                ai: Math.max(0, Math.round(15 - (randomTpl.aiScore / 100) * 15))
+            };
+            st.isGraded = false;
+            st.finalScore = null;
+
+            selectStudent(st.id);
+            updateDashboardStats();
+            showToast(`Yeni Bot Ödevi Geldi: ${st.name} (${st.grade}-${st.section}) - ${newDay}. Gün teslimi inceleniyor.`, "info");
+        }
+
+        function updateDashboardStats() {
+            const total = students.length;
+            const gradedList = students.filter(s => s.isGraded);
+            const gradedCount = gradedList.length;
+            const pendingCount = total - gradedCount;
+            const lateCount = students.filter(s => s.submitDay > 10).length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-graded').textContent = gradedCount;
+            document.getElementById('stat-graded-pct').textContent = `%${Math.round((gradedCount / total) * 100)} Tamamlandı`;
+            document.getElementById('stat-pending').textContent = pendingCount;
+            document.getElementById('stat-late').textContent = lateCount;
+
+            if (gradedCount > 0) {
+                const sum = gradedList.reduce((acc, cur) => acc + cur.finalScore, 0);
+                document.getElementById('stat-avg').textContent = (sum / gradedCount).toFixed(1);
+            } else {
+                document.getElementById('stat-avg').textContent = "--";
+            }
+        }
+
+        function exportToCSV() {
+            let csvContent = "\uFEFFOkul No;Ad Soyad;Sınıf;Şube;Teslim Günü;Gecikme Cezası;TDK Puanı (30);Uyum (20);Doğruluk (20);Kaynakça (15);AI Özgünlük (15);Nihai Not;Durum\n";
+            students.forEach(st => {
+                const penalty = st.submitDay > 10 ? (st.submitDay - 10) * 5 : 0;
+                const scoreText = st.isGraded ? st.finalScore : "Bekliyor";
+                const statusText = st.isGraded ? "Değerlendirildi" : "İnceleme Bekliyor";
+                csvContent += `${st.schoolNo};${st.name};${st.grade};${st.section};${st.submitDay};-${penalty};${st.scores.tdk};${st.scores.relevance};${st.scores.accuracy};${st.scores.bib};${st.scores.ai};${scoreText};${statusText}\n`;
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", "Bordo_Akademi_384_Ogrenci_Odev_Notlari.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("384 öğrencilik not çizelgesi CSV olarak indirildi.", "success");
+        }
+
+        // Özel Bildirim (Toast) Fonksiyonu
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === "success" ? "bg-bordo-900 border-altin-500 text-white" : "bg-stone-900 border-altin-400 text-krem-50";
+            const iconClass = type === "success" ? "fa-circle-check text-altin-400" : "fa-circle-info text-altin-400";
+
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-2xl text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `<i class="fa-solid ${iconClass} text-base"></i><span>${message}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Event Listeners (Filtreler)
+        document.getElementById('search-input').addEventListener('input', renderStudentList);
+        document.getElementById('filter-grade').addEventListener('change', renderStudentList);
+        document.getElementById('filter-section').addEventListener('change', renderStudentList);
+        document.getElementById('filter-status').addEventListener('change', renderStudentList);
+
+        // Başlatma
+        window.addEventListener('DOMContentLoaded', () => {
+            generate384BotStudents();
+            updateDashboardStats();
+            renderStudentList();
+            if (students.length > 0) {
+                // İlk açılışta TDK hatası olan örnek bir öğrenciyi seç ki sistemin kabiliyeti hemen görünsün
+                const sampleWithErrors = students.find(s => s.tdkErrors.length > 0) || students[0];
+                selectStudent(sampleWithErrors.id);
+            }
+        });
+    </script>
+</body>
+</html>
